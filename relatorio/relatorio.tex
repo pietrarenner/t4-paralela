@@ -1,0 +1,153 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{graphicx,booktabs,listings,xcolor,amsmath,url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+% Valores que dependem das medições no Atlântica aparecem em vermelho.
+% Depois de rodar scripts/analisar.py, troque cada \VAL{...} pelo número
+% de fig/tabela.txt (ou redefina \VAL para {#1} quando todos estiverem certos).
+\newcommand{\VAL}[1]{\textcolor{red}{#1}}
+
+\lstset{basicstyle=\ttfamily\scriptsize, numbers=left, numberstyle=\tiny\color{gray},
+  numbersep=4pt, breaklines=true, frame=single, columns=fullflexible,
+  keywordstyle=\bfseries, commentstyle=\color{gray}, language=C, xleftmargin=1.2em,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ã}{{\~a}}1
+           {õ}{{\~o}}1 {ç}{{\c c}}1 {â}{{\^a}}1 {ê}{{\^e}}1}
+
+\title{\vspace{-1.2cm}\large\textbf{T4 -- Fases paralelas com MPI: PageRank}\vspace{-2pt}}
+\author{\small \VAL{Integrante 1}, \VAL{Integrante 2}, \VAL{Integrante 3}\\
+\small Repositório: \VAL{\url{https://github.com/USUARIO/t4-pagerank-mpi}}}
+\date{\vspace{-0.9cm}}
+
+\begin{document}
+\maketitle
+
+\section*{Problema e código de partida}
+O PageRank dá a cada página $v$ de um grafo dirigido a probabilidade de um navegador
+aleatório estar nela. Com fator de amortecimento $d=0{,}85$, a iteração de potência é
+\[
+p^{(k+1)}_v = d\Big(\sum_{u\to v}\frac{p^{(k)}_u}{\mathrm{grau}(u)} + \frac{D^{(k)}}{N}\Big) + \frac{1-d}{N},
+\]
+onde $D^{(k)}$ é a soma dos ranks das páginas sem links de saída, que são espalhados
+por todas. A parada depende dos dados: para quando
+$\max_v |p^{(k+1)}_v - p^{(k)}_v| < \varepsilon$ ($\varepsilon=\VAL{10^{-12}}$).
+O problema foi calibrado para a versão sequencial levar de 30 a 60\,s
+(\texttt{calibrar.sbatch}: limiar de $10^{-10}$ a $10^{-15}$ no grafo real ou, se
+não bastar, grafo sintético com $N$ ajustado; abaixo de $10^{-15}$ a variação já
+está no nível do arredondamento, pois os ranks valem ${\sim}10^{-7}$).
+O grafo usado foi o \VAL{\texttt{soc-LiveJournal1} do SNAP} (\VAL{4{,}85\,M} vértices,
+\VAL{69\,M} arestas), com $T_1=\VAL{XX}$\,s em \VAL{XX} iterações.
+
+Partimos do código serial de N.~Katirtzis, \emph{parallel-pagerank}
+(\url{https://github.com/nikos912000/parallel-pagerank}), baseado na
+implementação em MATLAB de C.~Moler. Mantivemos o modelo, o critério de parada e os
+parâmetros. Mudamos a estrutura do grafo: o original guarda, para cada página,
+a lista de \emph{saída} e ``empurra'' o rank para os destinos (\emph{push}), o que
+escreveria em vértices de outros processos. Passamos a guardar a transposta em CSR
+(para cada $v$, quem aponta para $v$) e cada vértice ``puxa'' as contribuições
+(\emph{pull}); assim cada processo só escreve nos seus vértices. Também trocamos a
+leitura e acrescentamos medição por fase e um resumo verificável.
+
+\section*{Modelagem nas três fases}
+Os $N$ vértices são divididos em $P$ blocos contíguos de $N/P$; o processo $r$ guarda
+as arestas que \emph{chegam} no seu bloco, o grau de saída dos seus vértices e o vetor
+completo $x_u = p_u/\mathrm{grau}(u)$ de contribuições. O processo 0 lê o arquivo e
+envia a cada um o seu bloco (fora da medição, como no código original).
+
+\textbf{1. Cálculo local.} Para cada vértice do bloco, soma $x_u$ das arestas
+de entrada, calcula o novo $p_v$, a maior variação local, a massa local dos vértices
+sem saída e o novo $x_v$ do bloco. Custo $O((N+M)/P)$.
+
+\textbf{2. Verificação.} Um único \texttt{MPI\_Allreduce} com \texttt{MPI\_MAX} da
+maior variação local (8 bytes): todos recebem o mesmo máximo global e decidem juntos
+parar se for menor que $\varepsilon$. Para comparação, o programa aceita
+\texttt{-v bcast}, em que cada processo faz \texttt{MPI\_Bcast} da sua variação
+($P$ broadcasts por iteração).
+
+\textbf{3. Troca com todos.} Cada processo precisa de $x_u$ de todos os vértices,
+então um \texttt{MPI\_Allgatherv} junta os blocos de $x$ em todos os processos, e um
+\texttt{MPI\_Allreduce(SUM)} soma a massa $D$ dos vértices sem saída. Se a
+verificação decidiu parar, a troca não é feita.
+
+\textbf{Equivalência.} Dentro de cada vértice, as duas versões fazem a mesma conta na
+mesma ordem. As somas globais (massa $D$, soma dos ranks e checksum) são feitas em
+ponto fixo com inteiros de 64 bits (erro ${\sim}10^{-19}$): soma de inteiros é
+associativa, então a ordem das parciais no \texttt{Allreduce} não muda o resultado.
+Toda execução imprime iterações, maior rank e um checksum
+$\sum_v p_v\,(v \bmod 1009 + 1)$, que muda se qualquer rank mudar ou trocar de
+vértice; a primeira repetição de cada $P$ grava o vetor final, comparado vértice a
+vértice com o sequencial (\texttt{scripts/comparar.py}). Em todas as execuções:
+\VAL{XX} iterações, maior rank no vértice \VAL{XX}, checksum idêntico e
+\VAL{100\%} dos ranks iguais bit a bit aos da versão sequencial.
+
+\section*{Custo da verificação e da troca}
+Medimos o tempo de cada fase em cada processo com \texttt{MPI\_Wtime} e reportamos a
+média entre processos; para a verificação, também o mínimo. Como o
+\texttt{Allreduce} só termina quando o último processo chega, o processo mais lento
+quase não espera nele: o mínimo é o custo da comunicação e a diferença para a média é
+espera. A espera vem do desbalanceamento: blocos com o mesmo número de vértices têm
+de \VAL{XX} a \VAL{XX} arestas com $P=\VAL{64}$.
+
+Com $P=\VAL{XX}$, a verificação ocupou \VAL{XX\%} do tempo, dos quais só
+\VAL{XX\%} é custo do \texttt{Allreduce} (\VAL{XX\,$\mu$s} por iteração) e o resto é
+espera pelo mais lento. Usamos um único \texttt{Allreduce} e não $P$ broadcasts
+(um por processo), que seriam $P$ coletivas por iteração ($O(P\log P)$ contra
+$O(\log P)$ etapas). A troca não diminui com $P$: cada processo recebe o vetor completo,
+$8N \approx \VAL{39}$\,MB por iteração, qualquer que seja $P$, enquanto o cálculo cai
+com $1/P$. Ela passa de \VAL{XX\%} do tempo com $P=1$ para \VAL{XX\%} com $P=64$, e,
+quando os processos estão em nós diferentes, passa pela rede (a partir de $P=16$).
+
+\section*{Speed-up e eficiência}
+A fração sequencial, medida na versão sequencial com o mesmo \texttt{MPI\_Wtime}
+(inicialização dos vetores e resumo final sobre a região cronometrada), é $s=\VAL{0{,}00XX}$, o que dá um teto de Amdahl de
+\VAL{XX} com $P=64$. O speed-up medido foi \VAL{XX} com 8 processos (eficiência
+\VAL{XX}), \VAL{XX} com 32 e \VAL{XX} com 64. A distância para o teto de Amdahl
+não vem da parte sequencial, que é pequena, mas da comunicação: Amdahl supõe que a
+parte paralela divide perfeitamente, e aqui cada iteração soma um custo de troca que
+não diminui com $P$, além da espera pelo processo com mais arestas.
+O HT (64 processos em 32 núcleos) \VAL{melhorou/piorou} o tempo em \VAL{XX\%}.
+O cálculo é limitado por acessos aleatórios à memória e as duas threads de um
+núcleo dividem a cache: o HT só ajuda se uma esconder a latência da outra; e dobram
+os processos que recebem o vetor completo em cada nó.
+
+\clearpage
+\onecolumn
+\section*{Tabelas e gráficos}
+\VAL{(Os números abaixo são de um teste local num PC de 4 núcleos com um grafo sintético; rode \texttt{scripts/analisar.py results relatorio/fig} com as saídas do Atlântica e apague esta nota.)}
+\begin{center}
+\input{fig/tabela.tex}
+
+\smallskip
+{\small Tempos em segundos (mediana de 10 execuções); fases: média entre os processos;
+verif. mín.: menor tempo de verificação entre os processos. Nós exclusivos (\texttt{-{}-exclusive}) e
+sempre os mesmos (\texttt{-{}-nodelist}): sequencial e $P\le 8$ no 1º nó, $P=16$ nos 2 primeiros,
+$P=32$ e 64 nos 4.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.40\textwidth]{fig/speedup.pdf}\hfill
+\includegraphics[width=0.40\textwidth]{fig/eficiencia.pdf}\\[4pt]
+\includegraphics[width=0.40\textwidth]{fig/fases.pdf}\hfill
+\includegraphics[width=0.40\textwidth]{fig/fases_pct.pdf}
+\end{center}
+
+\clearpage
+\section*{Código}
+\subsection*{src/graph.h}
+\lstinputlisting{../src/graph.h}
+\subsection*{src/soma\_fixa.h}
+\lstinputlisting{../src/soma_fixa.h}
+\subsection*{src/pagerank\_seq.c}
+\lstinputlisting{../src/pagerank_seq.c}
+\subsection*{src/pagerank\_mpi.c}
+\lstinputlisting{../src/pagerank_mpi.c}
+\subsection*{scripts/t4\_mpi.sbatch}
+\lstinputlisting[language=bash]{../scripts/t4_mpi.sbatch}
+\end{document}
