@@ -1,0 +1,45 @@
+Nos: 1 (vm:4)
+Grafo: 2000000 vertices, 18080587 arestas; P=4; arestas por processo: 4463747..4644690 (leitura+distribuicao 0.12 s)
+Iteracoes: 22
+Residuo final (max |dp|): 9.536427e-13
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 7 = 5.694169098845e-03
+Checksum ponderado: 5.025951831651936e+02 (inteiro 2263487479620972295)
+Tempo total: 0.595953 s
+  fase              media        min        max
+  calculo        0.458014   0.436708   0.491424
+  verificacao    0.054888   0.021715   0.076093
+  troca          0.056079   0.055837   0.056180
+  inicio         0.019588   0.019587   0.019591
+  final          0.005863   0.003846   0.007367
+RESULT version=mpi P=4 verif=allreduce part=nos n=2000000 m=18080587 limiar=1.000e-12 iters=22 resid=9.536427e-13 sum=1.000000000000 chk=5.025951831651936e+02 chkint=2263487479620972295 top=7 topval=5.694169098845e-03 total=0.595953 comp_avg=0.458014 comp_min=0.436708 comp_max=0.491424 verif_avg=0.054888 verif_min=0.021715 verif_max=0.076093 exch_avg=0.056079 exch_min=0.055837 exch_max=0.056180 init_avg=0.019588 final_avg=0.005863 load=0.115 nnos=1 nos=vm:4
+Nos: 1 (vm:4)
+Grafo: 2000000 vertices, 18080587 arestas; P=4; arestas por processo: 4463747..4644690 (leitura+distribuicao 0.13 s)
+Iteracoes: 22
+Residuo final (max |dp|): 9.536427e-13
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 7 = 5.694169098845e-03
+Checksum ponderado: 5.025951831651936e+02 (inteiro 2263487479620972295)
+Tempo total: 0.589002 s
+  fase              media        min        max
+  calculo        0.461843   0.434489   0.485503
+  verificacao    0.045753   0.022085   0.073120
+  troca          0.054936   0.054921   0.054952
+  inicio         0.020379   0.020377   0.020380
+  final          0.005542   0.003981   0.006077
+RESULT version=mpi P=4 verif=allreduce part=nos n=2000000 m=18080587 limiar=1.000e-12 iters=22 resid=9.536427e-13 sum=1.000000000000 chk=5.025951831651936e+02 chkint=2263487479620972295 top=7 topval=5.694169098845e-03 total=0.589002 comp_avg=0.461843 comp_min=0.434489 comp_max=0.485503 verif_avg=0.045753 verif_min=0.022085 verif_max=0.073120 exch_avg=0.054936 exch_min=0.054921 exch_max=0.054952 init_avg=0.020379 final_avg=0.005542 load=0.128 nnos=1 nos=vm:4
+Nos: 1 (vm:4)
+Grafo: 2000000 vertices, 18080587 arestas; P=4; arestas por processo: 4463747..4644690 (leitura+distribuicao 0.13 s)
+Iteracoes: 22
+Residuo final (max |dp|): 9.536427e-13
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 7 = 5.694169098845e-03
+Checksum ponderado: 5.025951831651936e+02 (inteiro 2263487479620972295)
+Tempo total: 0.635559 s
+  fase              media        min        max
+  calculo        0.480594   0.433225   0.523175
+  verificacao    0.065805   0.023230   0.113181
+  troca          0.063359   0.063332   0.063397
+  inicio         0.020500   0.020494   0.020505
+  final          0.004403   0.003751   0.005286
+RESULT version=mpi P=4 verif=allreduce part=nos n=2000000 m=18080587 limiar=1.000e-12 iters=22 resid=9.536427e-13 sum=1.000000000000 chk=5.025951831651936e+02 chkint=2263487479620972295 top=7 topval=5.694169098845e-03 total=0.635559 comp_avg=0.480594 comp_min=0.433225 comp_max=0.523175 verif_avg=0.065805 verif_min=0.023230 verif_max=0.113181 exch_avg=0.063359 exch_min=0.063332 exch_max=0.063397 init_avg=0.020500 final_avg=0.004403 load=0.128 nnos=1 nos=vm:4
