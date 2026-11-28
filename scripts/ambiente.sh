@@ -1,3 +1,4 @@
+
 # Configuracao comum dos scripts. EDITE AS 3 LINHAS MARCADAS COM <<<.
 
 # Modulo de MPI do Atlantica (veja "module avail"; ex.: openmpi/4.1.5).
@@ -12,7 +13,7 @@ PARTICAO=${PARTICAO:-}                                                # <<<
 # sequencial e P = 1..8 usam o 1o; P = 16 usa os 2 primeiros; P = 32 e 64, os 4.
 # Veja os nomes com:  sinfo -N -o "%N %P %c %T"   (escolha 4 nos iguais e livres)
 # Ex.: NOS="atl01,atl02,atl03,atl04"  (ou a forma compacta do Slurm: "atl[01-04]")
-NOS=${NOS:-}                                                          # <<<
+NOS=${NOS:-atlantica12,atlantica13,atlantica14,atlantica15}                                                          # <<<
 
 # GRAFO e LIMIAR: NAO EDITE. Quem escolhe e a calibracao (calibrar.sh), que
 # grava scripts/escolha.sh; esse arquivo e lido aqui e tem prioridade.
