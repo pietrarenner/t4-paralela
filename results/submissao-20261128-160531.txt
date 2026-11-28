@@ -1,0 +1,9 @@
+# submissao 2026-11-28 16:05:31 por cp33003; commit 02e61ce
+# NOS=atlantica12,atlantica13,atlantica14,atlantica15 PARTICAO=padrao GRAFO=data/soc-LiveJournal1.txt LIMIAR=1e-10 REPS=10 VERIFICACOES=allreduce
+# escolha.sh:
+#   # Gerado por scripts/calibrar.sbatch em Sat Nov 28 16:03:08 -03 2026 no no atlantica12:
+#   # versao sequencial levou 37.125538 s em 73 iteracoes (alvo 30..60 s).
+#   GRAFO=${GRAFO:-data/soc-LiveJournal1.txt}
+#   LIMIAR=${LIMIAR:-1e-10}
+47925  sbatch --nodelist=atlantica12 --job-name=t4-seq --output=results/seq-P01-%j.out scripts/t4_seq.sbatch
+47926  sbatch --nodelist=atlantica12 --job-name=t4-mpi-P01 --output=results/mpi-P01-%j.out --ntasks=1 --nodes=1 scripts/t4_mpi.sbatch

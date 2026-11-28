@@ -1,0 +1,11 @@
+# job 47923 (t4-pr-calib) inicio 2026-11-28 16:02:11
+# slurm: nos=1 tarefas=1 por_no=? particao=LAD_geral exclusivo=sim
+# nos do job: atlantica12
+# cpu: Intel(R) Xeon(R) CPU           E5520  @ 2.27GHz; 4 nucleos/soquete, 2 soquete(s), 2 threads/nucleo
+# mpi: mpirun (Open MPI) 4.1.1
+# compilador: gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0
+# codigo: commit 02e61ce
+# problema: grafo=data/soc-LiveJournal1.txt limiar=1e-12 reps=10
+# Sat Nov 28 16:02:12 -03 2026 atlantica12 alvo: 30..60 s (versao sequencial)
+data/soc-LiveJournal1.txt        limiar=1e-10  iteracoes=73   total=   37.13 s  por iteracao=0.5063 s
+ESCOLHA: GRAFO=data/soc-LiveJournal1.txt LIMIAR=1e-10 (T1 = 37.125538 s, 73 iteracoes) -> scripts/escolha.sh
