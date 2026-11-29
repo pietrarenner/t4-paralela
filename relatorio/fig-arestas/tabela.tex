@@ -1,0 +1,49 @@
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$P$ & $T_P$ (s) & $S$ & $E$ & Amdahl & c\'alculo & verif. & verif. m\'in. & troca \\
+\midrule
+1 & 38.425 & 1.00 & 1.00 & 1.0 & 37.060 & 0.0004 & 0.0004 & 1.169 \\
+2 & 29.561 & 1.31 & 0.65 & 2.0 & 25.081 & 2.1839 & 0.0407 & 2.113 \\
+4 & 32.395 & 1.19 & 0.30 & 4.0 & 26.211 & 1.9478 & 0.0099 & 4.063 \\
+8 & 22.154 & 1.74 & 0.22 & 7.8 & 13.231 & 1.5086 & 0.0887 & 7.263 \\
+16 & 89.955 & 0.43 & 0.03 & 15.1 & 4.974 & 1.6435 & 0.0222 & 82.130 \\
+32 & 82.923 & 0.47 & 0.01 & 28.3 & 2.599 & 1.1728 & 0.0407 & 78.049 \\
+64 & 84.212 & 0.46 & 0.01 & 50.6 & 2.910 & 1.4360 & 0.0657 & 78.757 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+% equivalencia com a versao sequencial
+\begin{tabular}{rrrrrr}
+\toprule
+$P$ & iter. & maior rank & checksum (inteiro) & ranks bit a bit iguais & m\'ax. $|\Delta p|$ \\
+\midrule
+seq. & 73 & 8737 & 2274011799339657299 & -- & -- \\
+1 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+2 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+4 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+8 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+16 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+32 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+64 & 73 & 8737 & igual & 100.0\% & 0.0e+00 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+{\small
+% nos usados
+\begin{tabular}{rl}
+\toprule
+$P$ & n\'os (processos por n\'o) \\
+\midrule
+seq. & atlantica12:1 \\
+1 & atlantica12:1 \\
+2 & atlantica12:2 \\
+4 & atlantica12:4 \\
+8 & atlantica12:8 \\
+16 & atlantica12:8, atlantica13:8 \\
+32 & atlantica12:8, atlantica13:8, atlantica14:8, atlantica15:8 \\
+64 & atlantica12:16, atlantica13:16, atlantica14:16, atlantica15:16 \\
+\bottomrule
+\end{tabular}
+}

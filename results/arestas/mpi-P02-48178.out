@@ -1,0 +1,160 @@
+# job 48178 (t4-arestas-P02) inicio 2026-11-29 00:18:38
+# slurm: nos=1 tarefas=2 por_no=? particao=LAD_geral exclusivo=sim
+# nos do job: atlantica12
+# cpu: Intel(R) Xeon(R) CPU           E5520  @ 2.27GHz; 4 nucleos/soquete, 2 soquete(s), 2 threads/nucleo
+# mpi: mpirun (Open MPI) 4.1.1
+# compilador: gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0
+# codigo: commit 7222164
+# problema: grafo=data/soc-LiveJournal1.txt limiar=1e-10 reps=10
+# P=2 processos_por_no=2 divisao=arestas verificacao="allreduce" mpirun --map-by ppr:2:node --bind-to core
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.592397 s
+  fase              media        min        max
+  calculo       25.097056  22.945675  27.248436
+  verificacao    2.190880   0.039474   4.342285
+  troca          2.128174   2.128143   2.128206
+  inicio         0.095236   0.095235   0.095237
+  final          0.080958   0.080926   0.080989
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.592397 comp_avg=25.097056 comp_min=22.945675 comp_max=27.248436 verif_avg=2.190880 verif_min=0.039474 verif_max=4.342285 exch_avg=2.128174 exch_min=2.128143 exch_max=2.128206 init_avg=0.095236 final_avg=0.080958 load=0.456 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.541692 s
+  fase              media        min        max
+  calculo       25.010847  22.811642  27.210052
+  verificacao    2.234376   0.035100   4.433653
+  troca          2.120766   2.120689   2.120842
+  inicio         0.094854   0.094853   0.094854
+  final          0.080754   0.080718   0.080789
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.541692 comp_avg=25.010847 comp_min=22.811642 comp_max=27.210052 verif_avg=2.234376 verif_min=0.035100 verif_max=4.433653 exch_avg=2.120766 exch_min=2.120689 exch_max=2.120842 init_avg=0.094854 final_avg=0.080754 load=0.458 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.562647 s
+  fase              media        min        max
+  calculo       25.080393  22.913736  27.247050
+  verificacao    2.201586   0.034957   4.368215
+  troca          2.104569   2.104546   2.104593
+  inicio         0.095012   0.095011   0.095013
+  final          0.080993   0.080962   0.081024
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.562647 comp_avg=25.080393 comp_min=22.913736 comp_max=27.247050 verif_avg=2.201586 verif_min=0.034957 verif_max=4.368215 exch_avg=2.104569 exch_min=2.104546 exch_max=2.104593 init_avg=0.095012 final_avg=0.080993 load=0.459 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.561115 s
+  fase              media        min        max
+  calculo       25.097246  22.964957  27.229534
+  verificacao    2.178748   0.046375   4.311120
+  troca          2.107704   2.107615   2.107794
+  inicio         0.095735   0.095735   0.095736
+  final          0.081588   0.081555   0.081621
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.561115 comp_avg=25.097246 comp_min=22.964957 comp_max=27.229534 verif_avg=2.178748 verif_min=0.046375 verif_max=4.311120 exch_avg=2.107704 exch_min=2.107615 exch_max=2.107794 init_avg=0.095735 final_avg=0.081588 load=0.458 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.572715 s
+  fase              media        min        max
+  calculo       25.156023  23.072702  27.239345
+  verificacao    2.121917   0.038544   4.205290
+  troca          2.117347   2.117288   2.117406
+  inicio         0.095593   0.095593   0.095594
+  final          0.081737   0.081706   0.081769
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.572715 comp_avg=25.156023 comp_min=23.072702 comp_max=27.239345 verif_avg=2.121917 verif_min=0.038544 verif_max=4.205290 exch_avg=2.117347 exch_min=2.117288 exch_max=2.117406 init_avg=0.095593 final_avg=0.081737 load=0.459 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.561090 s
+  fase              media        min        max
+  calculo       25.071327  22.906944  27.235709
+  verificacao    2.195927   0.031472   4.360383
+  troca          2.117743   2.117661   2.117825
+  inicio         0.095021   0.095020   0.095022
+  final          0.080969   0.080937   0.081001
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.561090 comp_avg=25.071327 comp_min=22.906944 comp_max=27.235709 verif_avg=2.195927 verif_min=0.031472 verif_max=4.360383 exch_avg=2.117743 exch_min=2.117661 exch_max=2.117825 init_avg=0.095021 final_avg=0.080969 load=0.457 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.516358 s
+  fase              media        min        max
+  calculo       25.050111  22.905721  27.194501
+  verificacao    2.186871   0.042424   4.331319
+  troca          2.101720   2.101658   2.101781
+  inicio         0.095868   0.095868   0.095869
+  final          0.081693   0.081663   0.081724
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.516358 comp_avg=25.050111 comp_min=22.905721 comp_max=27.194501 verif_avg=2.186871 verif_min=0.042424 verif_max=4.331319 exch_avg=2.101720 exch_min=2.101658 exch_max=2.101781 init_avg=0.095868 final_avg=0.081693 load=0.458 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.47 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.565142 s
+  fase              media        min        max
+  calculo       25.122837  23.031330  27.214344
+  verificacao    2.139917   0.048367   4.231466
+  troca          2.125131   2.125079   2.125183
+  inicio         0.095427   0.095426   0.095427
+  final          0.081733   0.081702   0.081764
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.565142 comp_avg=25.122837 comp_min=23.031330 comp_max=27.214344 verif_avg=2.139917 verif_min=0.048367 verif_max=4.231466 exch_avg=2.125131 exch_min=2.125079 exch_max=2.125183 init_avg=0.095427 final_avg=0.081733 load=0.465 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.473093 s
+  fase              media        min        max
+  calculo       25.028576  22.917811  27.139342
+  verificacao    2.160952   0.050121   4.271783
+  troca          2.106671   2.106598   2.106744
+  inicio         0.095798   0.095796   0.095799
+  final          0.081001   0.080971   0.081031
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.473093 comp_avg=25.028576 comp_min=22.917811 comp_max=27.139342 verif_avg=2.160952 verif_min=0.050121 verif_max=4.271783 exch_avg=2.106671 exch_min=2.106598 exch_max=2.106744 init_avg=0.095798 final_avg=0.081001 load=0.459 nnos=1 nos=atlantica12:2
+Nos: 1 (atlantica12:2)
+Grafo: 4847571 vertices, 68993773 arestas; P=2; arestas por processo: 32938752..36055021 (leitura+distribuicao 0.46 s)
+Iteracoes: 73
+Residuo final (max |dp|): 8.494886e-11
+Soma dos ranks: 1.000000000000
+Maior rank: vertice 8737 = 1.704795458836e-04
+Checksum ponderado: 5.049320515792338e+02 (inteiro 2274011799339657299)
+Tempo total: 29.545659 s
+  fase              media        min        max
+  calculo       25.081647  22.942777  27.220517
+  verificacao    2.180871   0.041897   4.319844
+  troca          2.107277   2.107168   2.107386
+  inicio         0.094961   0.094960   0.094962
+  final          0.080807   0.080775   0.080839
+RESULT version=mpi P=2 verif=allreduce part=arestas n=4847571 m=68993773 limiar=1.000e-10 iters=73 resid=8.494886e-11 sum=1.000000000000 chk=5.049320515792338e+02 chkint=2274011799339657299 top=8737 topval=1.704795458836e-04 total=29.545659 comp_avg=25.081647 comp_min=22.942777 comp_max=27.220517 verif_avg=2.180871 verif_min=0.041897 verif_max=4.319844 exch_avg=2.107277 exch_min=2.107168 exch_max=2.107386 init_avg=0.094961 final_avg=0.080807 load=0.457 nnos=1 nos=atlantica12:2
+# fim 2026-11-29 00:23:41

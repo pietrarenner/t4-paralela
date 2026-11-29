@@ -1,0 +1,4 @@
+# submissao (divisao por arestas) 2026-11-29 00:12:07 por cp33003; commit 7222164
+# NOS=atlantica12,atlantica13,atlantica14,atlantica15 PARTICAO=padrao GRAFO=data/soc-LiveJournal1.txt LIMIAR=1e-10 REPS=10 VERIFICACOES=allreduce
+48177  sbatch --nodelist=atlantica12 --job-name=t4-arestas-P01 --output=results/arestas/mpi-P01-%j.out --ntasks=1 --nodes=1 scripts/t4_mpi_arestas.sbatch
+48178  sbatch --nodelist=atlantica12 --job-name=t4-arestas-P02 --output=results/arestas/mpi-P02-%j.out --ntasks=2 --nodes=1 scripts/t4_mpi_arestas.sbatch

@@ -1,0 +1,45 @@
+Problema: n=4847571 vertices, m=68993773 arestas, limiar=1e-10
+Sequencial: T1 = 38.5945 s, s = 0.00420, iteracoes = 73, soma = 1.000000000000, maior = 8737 (1.704795458836e-04)
+
+Equivalencia (todas as execucoes) contra a sequencial:
+  sequencial: iteracoes=73 maior=8737 checksum=2274011799339657299 (= 5.049320515792338e+02)
+  P= 1 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P= 2 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P= 4 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P= 8 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P=16 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P=32 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+  P=64 allreduce (10 exec.): iteracoes=[73] maior=[8737] checksum identico -> OK
+Equivalencia pelo resumo: OK
+
+Comparacao do vetor inteiro com o da versao sequencial:
+  Referencia: results/arestas/ranks-seq.bin (4847571 vertices)
+  arquivo                        bit a bit iguais   max |dp|  max |dp|/p  top-100
+  ranks-P1-allreduce.bin          4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P2-allreduce.bin          4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P4-allreduce.bin          4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P8-allreduce.bin          4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P16-allreduce.bin         4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P32-allreduce.bin         4847571/4847571   0.00e+00    0.00e+00    igual
+  ranks-P64-allreduce.bin         4847571/4847571   0.00e+00    0.00e+00    igual
+
+Nos usados (todas as repeticoes):
+  seq            : atlantica12
+  P= 1 (10 exec.): atlantica12:1
+  P= 2 (10 exec.): atlantica12:2
+  P= 4 (10 exec.): atlantica12:4
+  P= 8 (10 exec.): atlantica12:8
+  P=16 (10 exec.): atlantica12:8,atlantica13:8
+  P=32 (10 exec.): atlantica12:8,atlantica13:8,atlantica14:8,atlantica15:8
+  P=64 (10 exec.): atlantica12:16,atlantica13:16,atlantica14:16,atlantica15:16
+Nos fixos: OK (atlantica12, atlantica13, atlantica14, atlantica15)
+
+Verificacao com allreduce
+  P      T(s)      S     E  Amdahl     calc    verif    v.min   espera    troca
+  1   38.4250   1.00  1.00    1.00  37.0596   0.0004   0.0004   0.0000   1.1690
+  2   29.5611   1.31  0.65    1.99  25.0810   2.1839   0.0407   2.1432   2.1125
+  4   32.3953   1.19  0.30    3.95  26.2108   1.9478   0.0099   1.9379   4.0634
+  8   22.1540   1.74  0.22    7.77  13.2311   1.5086   0.0887   1.4199   7.2630
+ 16   89.9547   0.43  0.03   15.05   4.9744   1.6435   0.0222   1.6214  82.1295
+ 32   82.9235   0.47  0.01   28.32   2.5994   1.1728   0.0407   1.1321  78.0490
+ 64   84.2116   0.46  0.01   50.62   2.9102   1.4360   0.0657   1.3703  78.7573
