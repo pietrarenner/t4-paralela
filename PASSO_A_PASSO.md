@@ -108,6 +108,25 @@ grep -L RESULT results/*.out            # arquivos sem nenhum resultado = job co
 grep -il "error\|abort\|killed" results/*.out
 ```
 
+## 5b. Segunda série: divisão por arestas
+
+Na primeira série cada processo fica com 1/P dos **vértices**; no LiveJournal
+isso deu a um processo 58 M das 69 M arestas (P = 2), e os outros ficaram
+esperando por ele. Esta série repete tudo (mesmos nós, grafo, limiar e
+repetições) dividindo por **arestas** (`-b arestas`): cada processo fica com
+~1/P de vértices + arestas. O código C não muda.
+
+```bash
+bash scripts/submeter_arestas.sh
+squeue -u $USER                         # espere os 7 jobs terminarem
+python3 scripts/analisar.py results/arestas relatorio/fig-arestas
+python3 scripts/excel.py results/arestas results/arestas/resultados.xlsx relatorio/fig-arestas
+```
+
+As saídas vão para `results/arestas/` (`mpi-P01-<job>.out` … `mpi-P64-<job>.out`),
+separadas da primeira série. A versão sequencial não roda de novo: o script
+copia `results/seq-*.out` e `results/ranks-seq.bin` para lá.
+
 ## 6. Análise (gráficos e tabelas)
 
 No cluster, se tiver Python com matplotlib:
