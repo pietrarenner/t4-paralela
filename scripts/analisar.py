@@ -112,6 +112,12 @@ todos = set().union(*(set(n) for ns in cfg_nos.values() for n in ns), *(set(n) f
 if len(todos) > 4: avisos.append(f"a serie usou mais de 4 nos: {sorted(todos)}")
 p("Nos fixos:", "OK (" + ", ".join(sorted(todos)) + ")" if not avisos else "ATENCAO: " + "; ".join(avisos))
 
+modos_troca = {r.get("troca", "completa") for r in runs if r["version"] == "mpi"}
+if len(modos_troca) > 1:
+    sys.exit("Ha modos de troca diferentes nesta pasta. Analise cada modo em sua propria pasta.")
+if modos_troca:
+    p("Troca de contribuicoes:", next(iter(modos_troca)))
+
 tabs = {}
 for verif in ("allreduce", "bcast"):
     rs = [r for r in runs if r["version"] == "mpi" and r.get("verif") == verif]
@@ -135,6 +141,15 @@ for verif in ("allreduce", "bcast"):
         p(f"{r['P']:>3} {r['T']:>9.4f} {r['S']:>6.2f} {r['E']:>5.2f} {r['A']:>7.2f} "
           f"{r['comp']:>8.4f} {r['verif']:>8.4f} {r['verif_min']:>8.4f} "
           f"{r['verif'] - r['verif_min']:>8.4f} {r['exch']:>8.4f}")
+    medidas = [r for r in rs if "vetor_avg" in r and "massa_avg" in r]
+    if medidas:
+        p("Troca detalhada: tempos acumulados no laco, media entre ranks e mediana das repeticoes instrumentadas.")
+        p(" P  repeticoes  vetor(s)   massa(s)   indices remotos distintos por rank (media)")
+        for P in sorted({r["P"] for r in medidas}):
+            g = [r for r in medidas if r["P"] == P]
+            p(f"{P:>2} {len(g):>10} {med(g, 'vetor_avg'):>9.5f} {med(g, 'massa_avg'):>10.5f}"
+              f" {med(g, 'remotos_total') / P:>16.1f}")
+
 open(os.path.join(dst, "tabela.txt"), "w").write("\n".join(out) + "\n")
 # copia junto das saidas do Slurm, para o resultado ficar no repositorio com os dados
 if os.path.isdir(src):

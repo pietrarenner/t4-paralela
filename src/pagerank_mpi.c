@@ -23,7 +23,7 @@
  *                      resultado, bit a bit, que a versao sequencial.
  *
  * Uso: mpirun -np P ./pagerank_mpi grafo.txt [-t limiar] [-d fator]
- *        [-i max_iter] [-v allreduce|bcast] [-b nos|arestas] [-o ranks.bin]
+ *        [-i max_iter] [-v allreduce|bcast] [-b nos|arestas] [-x completa|seletiva|por-no] [-o ranks.bin]
  * (-o: o processo 0 junta e grava o vetor final, para comparar com a versao
  *  sequencial; feito depois da medicao)
  */
@@ -35,6 +35,7 @@
 #include <mpi.h>
 #include "graph.h"
 #include "soma_fixa.h"
+#include "troca.h"
 
 enum { VERIF_ALLREDUCE, VERIF_BCAST };
 
@@ -66,17 +67,27 @@ int main(int argc, char **argv)
     double threshold = 1e-10, d = 0.85;
     int max_iter = 1000, verif = VERIF_ALLREDUCE, by_edges = 0, opt;
     const char *saida = NULL;
-    while ((opt = getopt(argc, argv, "t:d:i:v:b:o:")) != -1) {
+    Troca troca = {.modo = COMPLETA};
+    while ((opt = getopt(argc, argv, "t:d:i:v:b:o:x:")) != -1) {
         switch (opt) {
         case 't': threshold = atof(optarg); break;
         case 'd': d = atof(optarg); break;
         case 'i': max_iter = atoi(optarg); break;
         case 'v': verif = strcmp(optarg, "bcast") ? VERIF_ALLREDUCE : VERIF_BCAST; break;
         case 'b': by_edges = optarg[0] == 'a' || optarg[0] == 'e'; break;
-        case 'o': saida = optarg; break;
+        case 'x':
+                if (!strcmp(optarg, "completa")) troca.modo = COMPLETA;
+                else if (!strcmp(optarg, "seletiva")) troca.modo = SELETIVA;
+                else if (!strcmp(optarg, "por-no")) troca.modo = POR_NO;
+                else {
+                    if (!rank) fprintf(stderr, "troca invalida: %s (completa, seletiva ou por-no)\n", optarg);
+                    MPI_Abort(MPI_COMM_WORLD, 1);
+                }
+                break;
+            case 'o': saida = optarg; break;
         default:
             if (!rank) fprintf(stderr, "uso: %s grafo.txt [-t limiar] [-d fator] "
-                               "[-i max_iter] [-v allreduce|bcast] [-b nos|arestas] [-o ranks.bin]\n", argv[0]);
+                               "[-i max_iter] [-v allreduce|bcast] [-b nos|arestas] [-x completa|seletiva|por-no] [-o ranks.bin]\n", argv[0]);
             MPI_Abort(MPI_COMM_WORLD, 1);
         }
     }
@@ -155,14 +166,22 @@ int main(int argc, char **argv)
     double t_start = MPI_Wtime();
     double *p  = xmalloc(my_n * sizeof(double));   /* ranks do bloco          */
     double *xl = xmalloc(my_n * sizeof(double));   /* contribuicoes do bloco  */
-    double *x  = xmalloc(n * sizeof(double));      /* contribuicoes de todos  */
+    unsigned char *usado = marcar_remotos(n, col, my_m, my_lo, lo[rank+1], &troca.remotos);
+    if (troca.modo == SELETIVA)
+        preparar_seletiva(&troca, P, rank, lo, col, my_m, usado);
+    else if (troca.modo == POR_NO)
+        preparar_por_no(&troca, P, rank, lo, col, my_m);
+    else
+        troca.x = xmalloc((size_t)n * sizeof(double));
+    free(usado);
+    const double *x = troca.x;
     long long dl = 0, dfix;                        /* massa sem saida (ponto fixo) */
     for (int i = 0; i < my_n; i++) {
         p[i] = 1.0 / n;
         xl[i] = deg[i] ? p[i] / deg[i] : 0.0;
         if (!deg[i]) dl += fixo(p[i], ESCALA_RANK);
     }
-    MPI_Allgatherv(xl, my_n, MPI_DOUBLE, x, counts, displs, MPI_DOUBLE, MPI_COMM_WORLD);
+    trocar_contribuicoes(&troca, xl, my_n, counts, displs);
     MPI_Allreduce(&dl, &dfix, 1, MPI_LONG_LONG, MPI_SUM, MPI_COMM_WORLD);
     double dsum = real(dfix, ESCALA_RANK);
     const double tele = (1.0 - d) / n;
@@ -170,6 +189,7 @@ int main(int argc, char **argv)
 
     double t_comp = 0, t_verif = 0, t_exch = 0, t0;
     double *errs = verif == VERIF_BCAST ? xmalloc(P * sizeof(double)) : NULL;
+    double t_vetor = 0, t_massa = 0;
     int iterations = 0;
     double max_error, gerr;
 
@@ -209,10 +229,14 @@ int main(int argc, char **argv)
 
         /* ---------- fase 3: troca com todos ---------- */
         t0 = MPI_Wtime();
-        MPI_Allgatherv(xl, my_n, MPI_DOUBLE, x, counts, displs, MPI_DOUBLE, MPI_COMM_WORLD);
+        trocar_contribuicoes(&troca, xl, my_n, counts, displs);
+        double apos_vetor = MPI_Wtime();
         MPI_Allreduce(&dl, &dfix, 1, MPI_LONG_LONG, MPI_SUM, MPI_COMM_WORLD);
         dsum = real(dfix, ESCALA_RANK);
-        t_exch += MPI_Wtime() - t0;
+        double fim_troca = MPI_Wtime();
+        t_vetor += apos_vetor - t0;
+        t_massa += fim_troca - apos_vetor;
+        t_exch += fim_troca - t0;
     }
 
     /* ---- resumo do resultado: soma e maior rank (reducoes) ---- */
@@ -237,6 +261,10 @@ int main(int argc, char **argv)
     MPI_Reduce(loc, ssum, 5, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
     MPI_Reduce(loc, smn, 5, MPI_DOUBLE, MPI_MIN, 0, MPI_COMM_WORLD);
     MPI_Reduce(loc, smx, 5, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+    double partes[2] = {t_vetor, t_massa}, soma_partes[2];
+    MPI_Reduce(partes, soma_partes, 2, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+    int *remotos = rank == 0 ? xmalloc(P * sizeof(int)) : NULL;
+    MPI_Gather(&troca.remotos, 1, MPI_INT, remotos, 1, MPI_INT, 0, MPI_COMM_WORLD);
     long mmin, mmax;
     MPI_Reduce(&my_m, &mmin, 1, MPI_LONG, MPI_MIN, 0, MPI_COMM_WORLD);
     MPI_Reduce(&my_m, &mmax, 1, MPI_LONG, MPI_MAX, 0, MPI_COMM_WORLD);
@@ -265,6 +293,13 @@ int main(int argc, char **argv)
         printf("Nos: %d (%s)\n", nnos, nos);
         printf("Grafo: %d vertices, %ld arestas; P=%d; arestas por processo: %ld..%ld "
                "(leitura+distribuicao %.2f s)\n", n, g.m, P, mmin, mmax, t_load);
+        long long total_remotos = 0;
+        printf("Indices remotos distintos por processo (ordem dos ranks):");
+        for (int r = 0; r < P; r++) {
+            printf(" %d", remotos[r]);
+            total_remotos += remotos[r];
+        }
+        printf("\n");
         printf("Iteracoes: %d\n", iterations);
         printf("Residuo final (max |dp|): %.6e\n", gerr);
         printf("Soma dos ranks: %.12f\n", gsum);
@@ -278,25 +313,27 @@ int main(int argc, char **argv)
         printf("RESULT version=mpi P=%d verif=%s part=%s n=%d m=%ld limiar=%.3e iters=%d resid=%.6e sum=%.12f chk=%.15e chkint=%lld top=%d "
                "topval=%.12e total=%.6f comp_avg=%.6f comp_min=%.6f comp_max=%.6f "
                "verif_avg=%.6f verif_min=%.6f verif_max=%.6f exch_avg=%.6f exch_min=%.6f "
-               "exch_max=%.6f init_avg=%.6f final_avg=%.6f load=%.3f nnos=%d nos=%s\n",
+               "exch_max=%.6f init_avg=%.6f final_avg=%.6f load=%.3f troca=%s vetor_avg=%.6f massa_avg=%.6f remotos_total=%lld nnos=%d nos=%s\n",
                P, verif == VERIF_BCAST ? "bcast" : "allreduce", by_edges ? "arestas" : "nos",
                n, g.m, threshold, iterations, gerr, gsum, gchk, gs[1], gbest.idx, gbest.val, gtotal,
                ssum[0] / P, smn[0], smx[0], ssum[1] / P, smn[1], smx[1],
-               ssum[2] / P, smn[2], smx[2], ssum[3] / P, ssum[4] / P, t_load, nnos, nos);
+               ssum[2] / P, smn[2], smx[2], ssum[3] / P, ssum[4] / P, t_load, modos_troca[troca.modo],
+               soma_partes[0] / P, soma_partes[1] / P, total_remotos, nnos, nos);
     }
 
-    /* vetor final para a comparacao com a versao sequencial (fora da medicao):
-     * reaproveita x (tamanho N) para juntar os ranks no processo 0 */
+    /* Vetor de saida privado na raiz; o vetor de trabalho pode ser compacto ou compartilhado. */
     if (saida) {
-        MPI_Gatherv(p, my_n, MPI_DOUBLE, x, counts, displs, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        double *final = rank == 0 ? xmalloc((size_t)n * sizeof(double)) : NULL;
+        MPI_Gatherv(p, my_n, MPI_DOUBLE, final, counts, displs, MPI_DOUBLE, 0, MPI_COMM_WORLD);
         if (rank == 0) {
             FILE *fo = fopen(saida, "wb");
-            if (!fo || fwrite(x, sizeof(double), n, fo) != (size_t)n) fprintf(stderr, "erro gravando %s\n", saida);
+            if (!fo || fwrite(final, sizeof(double), n, fo) != (size_t)n) fprintf(stderr, "erro gravando %s\n", saida);
             if (fo) fclose(fo);
+            free(final);
         }
     }
 
-    free(p); free(xl); free(x); free(row); free(deg); free(col);
+    free(p); free(xl); liberar_troca(&troca); free(remotos); free(row); free(deg); free(col);
     free(lo); free(counts); free(displs); free(errs); free(nomes);
     MPI_Finalize();
     return 0;
